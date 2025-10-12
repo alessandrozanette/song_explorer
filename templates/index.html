@@ -9,12 +9,12 @@
     <h1>Music Discovering Tool</h1>
     <p>Welcome to my song explorer!</p>
 
-    <form>
+    <form action="/search" method="get">
         <div>
             <label>Danceability:</label>
             <br>
             <span>Low</span>
-            <input type="range" id="danceability_value" min="0" max="1" step="0.01" value="0.5">
+            <input type="range" name="danceability_value" id="danceability_value" min="0" max="1" step="0.01" value="0.5">
             <span>High</span>
             <br>
         </div>
@@ -23,7 +23,7 @@
             <label>Energy:</label>
             <br>
             <span>Calm</span>
-            <input type="range" id="energy_value" min="0" max="1" step="0.01" value="0.5">
+            <input type="range" name="energy_value" id="energy" min="0" max="1" step="0.01" value="0.5">
             <span>Energetic</span>
             <br>
         </div>
@@ -32,7 +32,7 @@
             <label>Instrumentalness:</label>
             <br>
             <span>Vocal</span>
-            <input type="range" id="instrumentalness_value" min="0" max="1" step="0.01" value="0.5">
+            <input type="range" name="instrumentalness_value" id="instrumentalness" min="0" max="1" step="0.01" value="0.5">
             <span>Instrumental</span>
             <br>
         </div>
@@ -41,11 +41,20 @@
             <label>Mood:</label>
             <br>
             <span>Sad</span>
-            <input type="range" id="valence_value" min="0" max="1" step="0.01" value="0.5">
+            <input type="range" name="valence_value" id="valence" min="0" max="1" step="0.01" value="0.5">
             <span>Happy</span>
             <br>
         </div>
+        <div>
+            <br>
+            <button type="submit">Search</button>
+            <br>
+        </div>
     </form>
+    <hr>
+    <br>
+    <div>$$RESULTS$$</div>
+    <br>
 </div>
 </body>
 </html>

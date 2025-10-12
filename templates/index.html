@@ -45,16 +45,25 @@
             <span>Happy</span>
             <br>
         </div>
+        <br>
         <div>
-            <br>
-            <button type="submit">Search</button>
-            <br>
+        <label>Genre:</label>
+        <br>
+        <select name="genre_value" id="genre">
+            <option value="">All genres</option>
+            $$GENRE_OPTIONS$$
+        </select>
         </div>
-    </form>
+        <br>
+            <div>
+                <br>
+                <button type="submit">Search</button>
+                <br>
+            </div>
+        </form>
     <hr>
-    <br>
-    <div>$$RESULTS$$</div>
-    <br>
-</div>
+        <br>
+            <div>$$RESULTS$$</div>
+        <br>
 </body>
 </html>

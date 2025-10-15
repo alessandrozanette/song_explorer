@@ -2,3 +2,13 @@ body {
     font-family: Helvetica;
     text-align: center;
 }
+
+.song-table {
+    width: 100%;
+    text-align: center;
+    border-collapse: collapse;
+}
+
+.song-table, .song-table th, .song-table td {
+    border: 1px solid black;
+}

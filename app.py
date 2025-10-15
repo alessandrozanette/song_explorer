@@ -34,15 +34,9 @@ class SongExplorer:
         self.valence = valence
         self.genre = genre
     
-    '''
     def display_user_input(self):
-        results = "<p>Danceability: " + str(self.danceability) + "</p>"
-        results += "<p>Energy: " + str(self.energy) + "</p>"
-        results += "<p>Instrumentalness: " + str(self.instrumentalness) + "</p>"
-        results += "<p>Valence: " + str(self.valence) + "</p>"
-        results += "<p>Genre: " + str(self.genre) + "</p>"
-        return results
-    '''  
+        return "<div class='user-input'><h3>Your Search Criteria:</h3><p>Danceability: " + str(self.danceability) + " | Energy: " + str(self.energy) + " | Instrumentalness: " + str(self.instrumentalness) + " | Valence: " + str(self.valence) + " | Genre: " + (self.genre if self.genre else 'All genres') + "</p></div>"
+    
     def find_songs(self):        
         if self.genre:
             df = self.df[self.df['track_genre'] == self.genre]
@@ -52,7 +46,13 @@ class SongExplorer:
         song_features = df[['danceability', 'energy', 'instrumentalness', 'valence']].values
         distances = np.sqrt(np.sum((song_features - input_vector) ** 2, axis=1))
         closest_indices = np.argsort(distances)[:10]   
-        return df.iloc[closest_indices][['track_name', 'artists', 'track_genre']].copy()
+        result = df.iloc[closest_indices][['track_name', 'artists', 'track_genre']].copy()
+        closest_distances = distances[closest_indices]
+        max_distance = 2.0
+        result['match'] = ((max_distance - closest_distances) / max_distance * 100).round(2)
+        result.columns = ['Song', 'Artist', 'Genre', 'Match %']
+        html_table = result.style.set_table_attributes('class="song-table"').hide(axis='index').to_html()
+        return self.display_user_input() + "<br>" +  html_table
     
 explorer = SongExplorer(df)
 
@@ -77,6 +77,15 @@ def search():
         float(flask.request.args.get("valence_value", 0.5)),
         flask.request.args.get("genre_value", "")
     )
-    songs_df = explorer.find_songs()
-    results = songs_df.to_html(index=False)
+    results = explorer.find_songs()
     return html_page.replace("$$GENRE_OPTIONS$$", get_genre_options()).replace("$$RESULTS$$", results)
+
+
+'''
+Missing
+-It makes use of JavaScript in the front end and uses the localStorage of the web browser.
+-It uses modern JavaScript (for example, let and const rather than var).
+-It makes use of the writing to and reading from the same file feature.
+-It is styled using CSS.
+-It lets the user enter a value in a text box at some point. This value should be received and processed by your back end Python code.
+'''

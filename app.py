@@ -2,6 +2,7 @@
 
 import flask
 import pandas as pd
+import numpy as np
 
 app = flask.Flask("app")
 
@@ -26,13 +27,14 @@ class SongExplorer:
         self.valence = 0.5
         self.genre = ""
     
-    def get_user_input(self, danceability, energy, instrumentalness, valence, genre):
+    def set_user_input(self, danceability, energy, instrumentalness, valence, genre):
         self.danceability = danceability
         self.energy = energy
         self.instrumentalness = instrumentalness
         self.valence = valence
         self.genre = genre
     
+    '''
     def display_user_input(self):
         results = "<p>Danceability: " + str(self.danceability) + "</p>"
         results += "<p>Energy: " + str(self.energy) + "</p>"
@@ -40,6 +42,17 @@ class SongExplorer:
         results += "<p>Valence: " + str(self.valence) + "</p>"
         results += "<p>Genre: " + str(self.genre) + "</p>"
         return results
+    '''  
+    def find_songs(self):        
+        if self.genre:
+            df = self.df[self.df['track_genre'] == self.genre]
+        else:
+            df = self.df
+        input_vector = [self.danceability, self.energy, self.instrumentalness, self.valence]
+        song_features = df[['danceability', 'energy', 'instrumentalness', 'valence']].values
+        distances = np.sqrt(np.sum((song_features - input_vector) ** 2, axis=1))
+        closest_indices = np.argsort(distances)[:10]   
+        return df.iloc[closest_indices][['track_name', 'artists', 'track_genre']].copy()
     
 explorer = SongExplorer(df)
 
@@ -57,13 +70,13 @@ def home():
 @app.route("/search")
 def search():
     html_page = get_html("index")
-    danceability = float(flask.request.args.get("danceability_value", 0.5))
-    energy = float(flask.request.args.get("energy_value", 0.5))
-    instrumentalness = float(flask.request.args.get("instrumentalness_value", 0.5))
-    valence = float(flask.request.args.get("valence_value", 0.5))
-    genre = flask.request.args.get("genre_value", "")
-    
-    explorer.get_user_input(danceability, energy, instrumentalness, valence, genre)
-    results = explorer.display_user_input()
-
+    explorer.set_user_input(
+        float(flask.request.args.get("danceability_value", 0.5)),
+        float(flask.request.args.get("energy_value", 0.5)),
+        float(flask.request.args.get("instrumentalness_value", 0.5)),
+        float(flask.request.args.get("valence_value", 0.5)),
+        flask.request.args.get("genre_value", "")
+    )
+    songs_df = explorer.find_songs()
+    results = songs_df.to_html(index=False)
     return html_page.replace("$$GENRE_OPTIONS$$", get_genre_options()).replace("$$RESULTS$$", results)

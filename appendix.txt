@@ -1,0 +1,40 @@
+File: app.py
+Line: 
+
+Comment:
+I actually tried to do this part on my own, but the way I did it was quite complex,
+using the Scikit learn library and training a KNN classifier for the computational part.
+So, while trying to find with AI a new solution, I choose to apply its one for simplicity,
+then adapted to the method in my class.
+
+Prompt:
+I need a python function to recommend songs from a pandas dataframe,
+based on these 4 input features: danceability, energy, instrumentalness, and valence.
+Filter by genre if provided, find the 10 most similar songs using distance calculation.
+Write code in a concise way
+
+AI Output Claude Sonnet 4.5:
+
+import pandas as pd
+import numpy as np
+
+def recommend_songs(df, danceability, energy, instrumentalness, valence, genre=None):
+    """
+    Recommend songs based on audio features using Euclidean distance.
+    
+    Args:
+        df: DataFrame with columns ['danceability', 'energy', 'instrumentalness', 'valence', 'genre']
+        danceability, energy, instrumentalness, valence
+        genre: Optional genre filter
+    
+    Returns:
+        DataFrame with top 10 most similar songs
+    """
+    filtered = df[df['genre'] == genre].copy() if genre else df.copy()
+    
+    input_vector = [danceability, energy, instrumentalness, valence]
+    song_features = filtered[['danceability', 'energy', 'instrumentalness', 'valence']].values
+    distances = np.sqrt(np.sum((song_features - input_vector) ** 2, axis=1))
+    closest_indices = np.argsort(distances)[:10]
+    
+    return filtered.iloc[closest_indices]

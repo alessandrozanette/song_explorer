@@ -14,9 +14,10 @@
             <label>Danceability:</label>
             <br>
             <span>Low</span>
-            <input type="range" name="danceability_value" id="danceability_value" min="0" max="1" step="0.01" value="0.5">
+            <input type="range" name="danceability_value" id="danceability" min="0" max="1" step="0.01" value="0.5">
             <span>High</span>
             <br>
+            <p><span id="show_danceability"></span></p>
         </div>
         <br>
         <div>
@@ -26,6 +27,7 @@
             <input type="range" name="energy_value" id="energy" min="0" max="1" step="0.01" value="0.5">
             <span>Energetic</span>
             <br>
+            <p><span id="show_energy"></span></p>
         </div>
         <br>
         <div>
@@ -35,6 +37,7 @@
             <input type="range" name="instrumentalness_value" id="instrumentalness" min="0" max="1" step="0.01" value="0.5">
             <span>Instrumental</span>
             <br>
+            <p><span id="show_instrumentalness"></span></p>
         </div>
         <br>
         <div>
@@ -44,6 +47,7 @@
             <input type="range" name="valence_value" id="valence" min="0" max="1" step="0.01" value="0.5">
             <span>Happy</span>
             <br>
+            <p><span id="show_valence"></span></p>
         </div>
         <br>
         <div>
@@ -55,15 +59,16 @@
         </select>
         </div>
         <br>
-            <div>
-                <br>
-                <button type="submit">Search</button>
-                <br>
-            </div>
-        </form>
+        <div>
+            <br>
+            <button type="submit">Search</button>
+            <br>
+        </div>
+    </form>
     <hr>
         <br>
             <div>$$RESULTS$$</div>
         <br>
+    <script src="static/script.js"></script>
 </body>
 </html>

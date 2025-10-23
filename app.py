@@ -48,11 +48,33 @@ class SongExplorer:
         closest_indices = np.argsort(distances)[:10]   
         result = df.iloc[closest_indices][['track_name', 'artists', 'track_genre']].copy()
         closest_distances = distances[closest_indices]
-        max_distance = 2.0
-        result['match'] = ((max_distance - closest_distances) / max_distance * 100).round(2)
+        result['match'] = ((2.0 - closest_distances) / 2.0 * 100).round(2)
         result.columns = ['Song', 'Artist', 'Genre', 'Match %']
         html_table = result.style.set_table_attributes('class="song-table"').hide(axis='index').to_html()
         return self.display_user_input() + "<br>" +  html_table
+    
+    # Save user settings to a CSV file with structure: danceability,energy,instrumentalness,valence,genre,name
+    # where 'name' is the user-defined name for the saved search
+    def save_search(self, name):
+        search_line = str(self.danceability) + "," + str(self.energy) + "," + str(self.instrumentalness) + "," + str(self.valence) + "," + self.genre + "," + name + "\n"
+        with open("saved_settings.csv", "a") as file:
+            file.write(search_line)
+
+    # Load saved searches and generate HTML buttons for them
+    # where each button has the 'name' of the saved search chosen by the user
+    def get_saved_searches(self):
+        try:
+            with open("saved_settings.csv", "r") as file:
+                lines = file.readlines()            
+            html = ""
+            for line in lines:
+                parts = line.strip().split(",")
+                if len(parts) == 6:
+                    name = parts[5]
+                    html += '<form action="/load" method="get"><input type="hidden" name="name" value="' + name + '"><button type="submit">' + name + '</button></form> '
+            return html
+        except:
+            return "<p>No saved searches yet.</p>"
     
 explorer = SongExplorer(df)
 
@@ -65,7 +87,8 @@ def get_html(page_name):
 @app.route("/")
 def home():
     html_page = get_html("index")
-    return html_page.replace("$$GENRE_OPTIONS$$", get_genre_options()).replace("$$RESULTS$$", "")
+    saved_buttons = explorer.get_saved_searches()
+    return html_page.replace("$$GENRE_OPTIONS$$", get_genre_options()).replace("$$RESULTS$$", "").replace("$$SAVED_BUTTONS$$", saved_buttons)
 
 @app.route("/search")
 def search():
@@ -78,14 +101,42 @@ def search():
         flask.request.args.get("genre_value", "")
     )
     results = explorer.find_songs()
-    return html_page.replace("$$GENRE_OPTIONS$$", get_genre_options()).replace("$$RESULTS$$", results)
+    saved_buttons = explorer.get_saved_searches()
+    return html_page.replace("$$GENRE_OPTIONS$$", get_genre_options()).replace("$$RESULTS$$", results).replace("$$SAVED_BUTTONS$$", saved_buttons)
 
+# Save the current search settings with a user-defined name
+# If no name is provided, it redirects back to the home page without saving
+@app.route("/save")
+def save():
+    name = flask.request.args.get("name_value", "").strip()
+    if name:
+        explorer.save_search(name)
+    return home()
+
+# Load a saved search by the name provided by the user
+# by looping through the csv file and finding the matching name and setting values
+@app.route("/load")
+def load():
+    name = flask.request.args.get("name", "")       
+    with open("saved_settings.csv", "r") as file:
+        lines = file.readlines()        
+    for line in lines:
+        settings = line.strip().split(",")
+        if settings[5] == name:
+            explorer.set_user_input(
+                float(settings[0]),
+                float(settings[1]),
+                float(settings[2]),
+                float(settings[3]),
+                settings[4]
+            )
+            break    
+    html_page = get_html("index")
+    results = explorer.find_songs()
+    saved_buttons = explorer.get_saved_searches()
+    return html_page.replace("$$GENRE_OPTIONS$$", get_genre_options()).replace("$$RESULTS$$", results).replace("$$SAVED_BUTTONS$$", saved_buttons)
 
 '''
 Missing
--It makes use of JavaScript in the front end and uses the localStorage of the web browser.
--It uses modern JavaScript (for example, let and const rather than var).
--It makes use of the writing to and reading from the same file feature.
 -It is styled using CSS.
--It lets the user enter a value in a text box at some point. This value should be received and processed by your back end Python code.
 '''

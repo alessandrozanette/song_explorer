@@ -9,7 +9,7 @@
     <h1>Music Discovering Tool</h1>
     <p>Welcome to my song explorer!</p>
 
-    <form action="/search" method="get" id="search_form">
+    <form action="/search" method="get">
         <div>
             <label>Danceability:</label>
             <br>
@@ -69,6 +69,20 @@
         <br>
             <div>$$RESULTS$$</div>
         <br>
+    <hr>
+    <h3>Save This Search</h3>
+    <form action="/save" method="get">
+        <label>Give this search a name:</label>
+        <br>
+        <input type="text" name="name_value" placeholder="e.g. my dance search">
+        <br><br>
+        <button type="submit">Save Search</button>
+    </form>
+    <br>
+    <hr>
+    <h3>Load Saved Search</h3>
+    <div>$$SAVED_BUTTONS$$</div>
+    <hr>
     <script src="static/script.js"></script>
 </body>
 </html>

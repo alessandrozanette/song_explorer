@@ -53,12 +53,21 @@ class SongExplorer:
         html_table = result.style.set_table_attributes('class="song-table"').hide(axis='index').to_html()
         return self.display_user_input() + "<br>" +  html_table
     
-    # Save user settings to a CSV file with structure: danceability,energy,instrumentalness,valence,genre,name
-    # where 'name' is the user-defined name for the saved search
+    # Save user settings to a CSV file with this structure: 
+    # danceability,energy,instrumentalness,valence,genre,name
+    # where 'name' is the user-defined name for the saved search. 
+    # If a search with the same name exists, it is not saved again.
     def save_search(self, name):
+        with open("saved_settings.csv", "r") as file:
+            lines = file.readlines()        
+        for line in lines:
+            parts = line.strip().split(",")
+            if len(parts) == 6 and parts[5] == name:
+                return False
         search_line = str(self.danceability) + "," + str(self.energy) + "," + str(self.instrumentalness) + "," + str(self.valence) + "," + self.genre + "," + name + "\n"
         with open("saved_settings.csv", "a") as file:
             file.write(search_line)
+        return True
 
     # Load saved searches and generate HTML buttons for them
     # where each button has the 'name' of the saved search chosen by the user
@@ -93,25 +102,33 @@ def home():
 @app.route("/search")
 def search():
     html_page = get_html("index")
-    explorer.set_user_input(
-        float(flask.request.args.get("danceability_value", 0.5)),
-        float(flask.request.args.get("energy_value", 0.5)),
-        float(flask.request.args.get("instrumentalness_value", 0.5)),
-        float(flask.request.args.get("valence_value", 0.5)),
-        flask.request.args.get("genre_value", "")
-    )
+    # Only update explorer if we have search parameters in the URL
+    if "danceability_value" in flask.request.args:
+        explorer.set_user_input(
+            float(flask.request.args.get("danceability_value", 0.5)),
+            float(flask.request.args.get("energy_value", 0.5)),
+            float(flask.request.args.get("instrumentalness_value", 0.5)),
+            float(flask.request.args.get("valence_value", 0.5)),
+            flask.request.args.get("genre_value", "")
+        )
     results = explorer.find_songs()
     saved_buttons = explorer.get_saved_searches()
     return html_page.replace("$$GENRE_OPTIONS$$", get_genre_options()).replace("$$RESULTS$$", results).replace("$$SAVED_BUTTONS$$", saved_buttons)
 
 # Save the current search settings with a user-defined name
-# If no name is provided, it redirects back to the home page without saving
+# It checkd if name is valid (not empty and not duplicate)
 @app.route("/save")
 def save():
-    name = flask.request.args.get("name_value", "").strip()
+    name = flask.request.args.get("name_value", "").strip()   
     if name:
-        explorer.save_search(name)
-    return home()
+        success = explorer.save_search(name)
+        if not success:
+            html_page = get_html("index")
+            results = explorer.find_songs()
+            saved_buttons = explorer.get_saved_searches()
+            html_page = html_page.replace('</form>', '<br><small>Name already taken. Choose a different name.</small></form>')
+            return html_page.replace("$$GENRE_OPTIONS$$", get_genre_options()).replace("$$RESULTS$$", results).replace("$$SAVED_BUTTONS$$", saved_buttons)
+    return search()
 
 # Load a saved search by the name provided by the user
 # by looping through the csv file and finding the matching name and setting values

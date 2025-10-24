@@ -67,6 +67,9 @@ I acknowledge that:
 - I may be asked to explain any part of my code or analysis during evaluation.
 - Misrepresenting assisted work as my own constitutes academic dishonesty and undermines my learning.
 
-Dataset information:
+---
+
+## Dataset information:
+
 **Source:** [Spotify Tracks Dataset on Kaggle](https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset/data)  
 **License:** Open Data Commons Open Database License (ODbL) v1.0

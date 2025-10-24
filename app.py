@@ -1,13 +1,16 @@
-# TCC Final Project
+# TCC Final Project - Song Explorer Web App by Alessandro Zanette
+# app.py - Main Flask application file
 
+# import necessary libraries
 import flask
 import pandas as pd
 import numpy as np
 
+# Initialize the Flask app
 app = flask.Flask("app")
 
 # Load the dataset
-df = pd.read_csv("data.csv")
+df = pd.read_csv("data/data.csv")
 
 # Read and return the HTML content of a page
 def get_html(page_name):
@@ -35,8 +38,10 @@ def render_page(results="", saved_buttons=None, error_message=""):
     html_page = html_page.replace("$$ERROR_MESSAGE$$", error_message)
     return html_page
 
+
 # App core functionality
 class SongExplorer:
+    # Data and parameters intialization
     def __init__(self, df):
         self.df = df
         self.danceability = 0.5
@@ -45,6 +50,7 @@ class SongExplorer:
         self.valence = 0.5
         self.genre = ""
     
+    # Set user input values from the web form
     def set_user_input(self, danceability, energy, instrumentalness, valence, genre):
         self.danceability = danceability
         self.energy = energy
@@ -52,9 +58,11 @@ class SongExplorer:
         self.valence = valence
         self.genre = genre
     
+    # Display user input criteria as HTML
     def display_user_input(self):
-        return "<div class='user-input'><h3>Your Search Criteria:</h3><p>Danceability: " + str(self.danceability) + " | Energy: " + str(self.energy) + " | Instrumentalness: " + str(self.instrumentalness) + " | Valence: " + str(self.valence) + " | Genre: " + (self.genre if self.genre else 'All genres') + "</p></div>"
+        return "<div class='user-input'><h3>Your Search Criteria:</h3><p>Danceability: " + str(self.danceability) + " | Energy: " + str(self.energy) + " | Instrumentalness: " + str(self.instrumentalness) + " | Mood: " + str(self.valence) + " | Genre: " + (self.genre if self.genre else 'All genres') + "</p></div>"
     
+    # Find songs matching user input using Euclidean distance and return results as an HTML table
     def find_songs(self):        
         if self.genre:
             df = self.df[self.df['track_genre'] == self.genre]
@@ -71,19 +79,18 @@ class SongExplorer:
         html_table = result.style.set_table_attributes('class="song-table"').hide(axis='index').to_html()
         return self.display_user_input() + "<br>" +  html_table
     
-    # Save user settings to a CSV file with this structure: 
-    # danceability,energy,instrumentalness,valence,genre,name
-    # where 'name' is the user-defined name for the saved search. 
+    # Save user settings to a CSV file with this structure: danceability,energy,instrumentalness,valence,genre,name
+    # 'name' is the user-defined name for the saved search. 
     # If a search with the same name exists, it is not saved again.
     def save_search(self, name):
-        with open("saved_settings.csv", "r") as file:
+        with open("data/saved_settings.csv", "r") as file:
             lines = file.readlines()        
         for line in lines:
             parts = line.strip().split(",")
             if len(parts) == 6 and parts[5] == name:
                 return False
         search_line = str(self.danceability) + "," + str(self.energy) + "," + str(self.instrumentalness) + "," + str(self.valence) + "," + self.genre + "," + name + "\n"
-        with open("saved_settings.csv", "a") as file:
+        with open("data/saved_settings.csv", "a") as file:
             file.write(search_line)
         return True
 
@@ -91,7 +98,7 @@ class SongExplorer:
     # where each button has the 'name' of the saved search chosen by the user
     def get_saved_searches(self):
         try:
-            with open("saved_settings.csv", "r") as file:
+            with open("data/saved_settings.csv", "r") as file:
                 lines = file.readlines()            
             html = ""
             for line in lines:
@@ -102,17 +109,23 @@ class SongExplorer:
             return html
         except:
             return "<p>No saved searches yet.</p>"
-    
+
+
+# Initialize the SongExplorer class with the dataset    
 explorer = SongExplorer(df)
 
+
+# Route to render the home page
 @app.route("/")
 def home():
     return render_page()
 
+# Route to render the about page
 @app.route("/about")
 def about():
     return get_html("about")
 
+# Search for songs based on user input and display results
 @app.route("/search")
 def search():
     if "danceability_value" in flask.request.args:
@@ -127,7 +140,8 @@ def search():
     return render_page(results=results)
 
 # Save the current search settings with a user-defined name
-# It checks if name is valid before saving (not duplicated and not empty)
+# It checks if name is valid before saving (not empty and not duplicate)
+# If duplicate, it shows an error message
 @app.route("/save")
 def save():
     name = flask.request.args.get("name_value", "").strip()   
@@ -143,7 +157,7 @@ def save():
 @app.route("/load")
 def load():
     name = flask.request.args.get("name", "")       
-    with open("saved_settings.csv", "r") as file:
+    with open("data/saved_settings.csv", "r") as file:
         lines = file.readlines()        
     for line in lines:
         settings = line.strip().split(",")
@@ -158,8 +172,3 @@ def load():
             break    
     results = explorer.find_songs()
     return render_page(results=results)
-
-'''
-Missing
--It is styled using CSS.
-'''

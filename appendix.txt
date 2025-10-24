@@ -1,5 +1,5 @@
 File: app.py
-Line: 
+Lines: 66-76
 
 Comment:
 I actually tried to do this part on my own, but the way I did it was quite complex,
@@ -13,7 +13,7 @@ based on these 4 input features: danceability, energy, instrumentalness, and val
 Filter by genre if provided, find the 10 most similar songs using distance calculation.
 Write code in a concise way
 
-AI Output Claude Sonnet 4.5:
+AI Output - Claude Sonnet 4.5:
 
 import pandas as pd
 import numpy as np
@@ -38,3 +38,61 @@ def recommend_songs(df, danceability, energy, instrumentalness, valence, genre=N
     closest_indices = np.argsort(distances)[:10]
     
     return filtered.iloc[closest_indices]
+
+---------------------------------------------------------------------------------------
+
+File: app.py
+Lines: 77-78
+
+Comment:
+I wanted to add a column in the output table that represents the match in percentage values
+
+Prompt:
+I have cleaned on my own a bit the code. In the find_songs method below, can we add a column with the percentage match for the songs?
+
+    def find_songs(self):        
+        if self.genre:
+            df = self.df[self.df['track_genre'] == self.genre]
+        else:
+            df = self.df
+        input_vector = [self.danceability, self.energy, self.instrumentalness, self.valence]
+        song_features = df[['danceability', 'energy', 'instrumentalness', 'valence']].values
+        distances = np.sqrt(np.sum((song_features - input_vector) ** 2, axis=1))
+        closest_indices = np.argsort(distances)[:10]   
+        return df.iloc[closest_indices][['track_name', 'artists', 'track_genre']].copy()
+
+AI Output - Claude Sonnet 4.5:
+
+def find_songs(self):        
+    if self.genre:
+        df = self.df[self.df['track_genre'] == self.genre]
+    else:
+        df = self.df
+    
+    input_vector = [self.danceability, self.energy, self.instrumentalness, self.valence]
+    song_features = df[['danceability', 'energy', 'instrumentalness', 'valence']].values
+    
+    # Calculate distances
+    distances = np.sqrt(np.sum((song_features - input_vector) ** 2, axis=1))
+    
+    # Get 10 closest songs
+    closest_indices = np.argsort(distances)[:10]
+    
+    # Get the result dataframe
+    result = df.iloc[closest_indices][['track_name', 'artists', 'track_genre']].copy()
+    
+    # Calculate percentage match (convert distance to percentage)
+    # Maximum possible distance is 2.0 (when all features differ by 1.0)
+    # So we calculate: 100% - (distance / max_distance * 100%)
+    closest_distances = distances[closest_indices]
+    max_distance = 2.0
+    result['match'] = ((max_distance - closest_distances) / max_distance * 100).round(2)
+    
+    return result
+
+---------------------------------------------------------------------------------------
+
+File: index.html / script.js
+
+Comment: 
+For the sliders I checked necessary info here https://www.w3schools.com/howto/howto_js_rangeslider.asp

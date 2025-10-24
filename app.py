@@ -94,8 +94,8 @@ class SongExplorer:
             file.write(search_line)
         return True
 
-    # Load saved searches and generate HTML buttons for them
-    # where each button has the 'name' of the saved search chosen by the user
+    # Read saved searches from csv and generate HTML buttons for them
+    # each button uses a hidden input to pass the name to the /load route
     def get_saved_searches(self):
         try:
             with open("data/saved_settings.csv", "r") as file:
@@ -105,7 +105,7 @@ class SongExplorer:
                 parts = line.strip().split(",")
                 if len(parts) == 6:
                     name = parts[5]
-                    html += '<form action="/load#results" method="get"><input type="hidden" name="name" value="' + name + '"><button type="submit">' + name + '</button></form> '
+                    html += '<form action="/load#results"><input type="hidden" name="name" value="' + name + '"><button type="submit">' + name + '</button></form> '
             return html
         except:
             return "<p>No saved searches yet.</p>"
@@ -146,10 +146,13 @@ def search():
 def save():
     name = flask.request.args.get("name_value", "").strip()   
     if name:
+        if len(name) > 30:
+            results = explorer.find_songs()
+            return render_page(results=results, error_message='<small>Name too long. Please use 30 characters or less.</small>')
         success = explorer.save_search(name)
         if not success:
             results = explorer.find_songs()
-            return render_page(results=results, error_message='<small>Name already taken. Choose a different name.</small>')
+            return render_page(results=results, error_message='<small>Name already in use. Please choose a different name.</small>')
     return search()
 
 # Load a saved search by the name provided by the user and display results

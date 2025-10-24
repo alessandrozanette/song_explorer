@@ -11,8 +11,9 @@ const energyOutput = document.getElementById("show_energy");
 const instrumentalnessOutput = document.getElementById("show_instrumentalness");
 const valenceOutput = document.getElementById("show_valence");
 
-// Get the form element
-const form = document.getElementById('search_form');
+// Get the form elements
+const searchForm = document.getElementById('search_form');
+const saveForm = document.getElementById('save_form');
 
 
 
@@ -86,7 +87,12 @@ instrumentalnessOutput.innerHTML = instrumentalnessSlider.value;
 valenceOutput.innerHTML = valenceSlider.value;
 
 // Save settings when form is submitted
-form.onsubmit = function() {
+searchForm.onsubmit = function() {
+    saveSettings();
+}
+
+// Save settings to localStorage when save form is submitted
+saveForm.onsubmit = function() {
     saveSettings();
 }
 

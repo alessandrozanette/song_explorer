@@ -17,7 +17,7 @@ const saveForm = document.getElementById('save_form');
 
 
 
-// Save settings to localStorage
+// Function to save settings to localStorage
 function saveSettings() {
     localStorage.setItem('danceability', danceabilitySlider.value);
     localStorage.setItem('energy', energySlider.value);
@@ -26,7 +26,7 @@ function saveSettings() {
     localStorage.setItem('genre', genreSelect.value);
 }
 
-// Load settings from localStorage, check for existence and set values
+// Function to load settings from localStorage, check for existence and set values
 function loadSettings() {
     const savedDanceability = localStorage.getItem('danceability');
     const savedEnergy = localStorage.getItem('energy');
@@ -85,6 +85,8 @@ danceabilityOutput.innerHTML = danceabilitySlider.value;
 energyOutput.innerHTML = energySlider.value;
 instrumentalnessOutput.innerHTML = instrumentalnessSlider.value;
 valenceOutput.innerHTML = valenceSlider.value;
+
+
 
 // Save settings when form is submitted
 searchForm.onsubmit = function() {

@@ -1,5 +1,5 @@
 # TCC Final Project - Song Explorer Web App by Alessandro Zanette
-# app.py - Main Flask application file
+# app.py - Flask application file
 
 # import necessary libraries
 import flask

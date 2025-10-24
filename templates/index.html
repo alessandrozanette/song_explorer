@@ -8,86 +8,90 @@
 <body>
     <h1>Music Discovering Tool</h1>
     <nav>
+        <p>Welcome to my song explorer!</p>
         <a href="/about">About this project</a>
     </nav>
-    <p>Welcome to my song explorer!</p>
 
-    <form action="/search" method="get" id="search_form">
-        <div>
-            <label>Danceability:</label>
-            <br>
-            <span>Low</span>
-            <input type="range" name="danceability_value" id="danceability" min="0" max="1" step="0.01" value="0.5">
-            <span>High</span>
-            <br>
-            <p><span id="show_danceability"></span></p>
+    <!-- Section 1: search form -->
+    <div class="section" id="search-section">
+        <h3>Search for Songs</h3>
+        <form action="/search#results" method="get" id="search_form">
+            <div>
+                <label>How danceable? <strong id="show_danceability">0.5</strong></label>
+                <br>
+                <div class="slider-container">
+                    <span>Not much</span>
+                    <input type="range" name="danceability_value" id="danceability" min="0" max="1" step="0.01" value="0.5">
+                    <span>Very danceable</span>
+                </div>
+            </div>
+
+            <div>
+                <label>How much energy? <strong id="show_energy">0.5</strong></label>
+                <br>
+                <div class="slider-container">
+                    <span>Calm</span>
+                    <input type="range" name="energy_value" id="energy" min="0" max="1" step="0.01" value="0.5">
+                    <span>Energetic</span>
+                </div>
+            </div>
+
+            <div>
+                <label>More vocals or instrumental? <strong id="show_instrumentalness">0.5</strong></label>
+                <br>
+                <div class="slider-container">
+                    <span>Vocals</span>
+                    <input type="range" name="instrumentalness_value" id="instrumentalness" min="0" max="1" step="0.01" value="0.5">
+                    <span>Instrumental</span>
+                </div>
+            </div>
+
+            <div>
+                <label>What mood? <strong id="show_valence">0.5</strong></label>
+                <br>
+                <div class="slider-container">
+                    <span>Sad</span>
+                    <input type="range" name="valence_value" id="valence" min="0" max="1" step="0.01" value="0.5">
+                    <span>Happy</span>
+                </div>
+            </div>
+
+            <div>
+                <label>Do you want to filter the search by genre?</label>
+                <br>
+                <select name="genre_value" id="genre">
+                    <option value="">All genres</option>
+                    $$GENRE_OPTIONS$$
+                </select>
+            </div>
+
+            <button type="submit">Search for Songs</button>
+        </form>
+    </div>
+
+    <!-- Section 2: results -->
+    <div class="section" id="results-section">
+        <div id="results">$$RESULTS$$</div>
+    </div>
+
+    <!-- Section 3: save/load searches -->
+    <div class="section" id="save-load-section">
+        <div id="save-section">
+            <h3>Save This Search</h3>
+            <form action="/save#results" method="get" id="save_form">
+                <label>Give this search a name:</label>
+                <input type="text" name="name_value" placeholder="e.g. my dance search">
+                <div>$$ERROR_MESSAGE$$</div>
+                <button type="submit">Save Search</button>
+            </form>
         </div>
         <br>
-        <div>
-            <label>Energy:</label>
-            <br>
-            <span>Calm</span>
-            <input type="range" name="energy_value" id="energy" min="0" max="1" step="0.01" value="0.5">
-            <span>Energetic</span>
-            <br>
-            <p><span id="show_energy"></span></p>
+        <div id="load-section">
+            <h3>Load Saved Search</h3>
+            <div class="saved-buttons">$$SAVED_BUTTONS$$</div>
         </div>
-        <br>
-        <div>
-            <label>Instrumentalness:</label>
-            <br>
-            <span>Vocal</span>
-            <input type="range" name="instrumentalness_value" id="instrumentalness" min="0" max="1" step="0.01" value="0.5">
-            <span>Instrumental</span>
-            <br>
-            <p><span id="show_instrumentalness"></span></p>
-        </div>
-        <br>
-        <div>
-            <label>Mood:</label>
-            <br>
-            <span>Sad</span>
-            <input type="range" name="valence_value" id="valence" min="0" max="1" step="0.01" value="0.5">
-            <span>Happy</span>
-            <br>
-            <p><span id="show_valence"></span></p>
-        </div>
-        <br>
-        <div>
-        <label>Genre:</label>
-        <br>
-        <select name="genre_value" id="genre">
-            <option value="">All genres</option>
-            $$GENRE_OPTIONS$$
-        </select>
-        </div>
-        <br>
-        <div>
-            <br>
-            <button type="submit">Search</button>
-            <br>
-        </div>
-    </form>
-    <hr>
-        <br>
-            <div id="results">$$RESULTS$$</div>
-        <br>
-    <hr>
-    <h3>Save This Search</h3>
-    <form action="/save#results" method="get" id="save_form">
-        <label>Give this search a name:</label>
-        <br>
-        <input type="text" name="name_value" placeholder="e.g. my dance search">
-        <div>$$ERROR_MESSAGE$$</div>
-        <br>
-        <button type="submit">Save Search</button>
-        <br>
-    </form>
-    <br>
-    <hr>
-    <h3>Load Saved Search</h3>
-    <div>$$SAVED_BUTTONS$$</div>
-    <hr>
+    </div>
+
     <script src="static/script.js"></script>
 </body>
 </html>

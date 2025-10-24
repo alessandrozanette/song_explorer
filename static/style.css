@@ -1,14 +1,115 @@
 body {
-    font-family: Helvetica;
+    font-family: Arial;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 40px 20px;
+}
+
+h1 {
+    color: black;
     text-align: center;
+}
+
+h3 {
+    color: black;
+}
+
+nav {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+a {
+    color: black;
+}
+
+p {
+    text-align: center;
+    color: gray;
+}
+
+.section {
+    border: 1px solid lightgray;
+    padding: 25px;
+    margin-bottom: 25px;
+}
+
+#results-section {
+    background-color: lightgray;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-top: 15px;
+    text-align: center;
+}
+
+.slider-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.slider-container span {
+    font-size: 13px;
+    color: gray;
+    min-width: 100px;
+}
+
+.slider-container span:first-child {
+    text-align: right;
+}
+
+.slider-container span:last-child {
+    text-align: left;
+}
+
+input[type="range"] {
+    flex: 1;
+}
+
+input[type="text"], select {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid lightgray;
+    box-sizing: border-box;
+}
+
+button {
+    width: 100%;
+    background-color: black;
+    color: white;
+    padding: 12px;
+    border: none;
+    margin-top: 15px;
 }
 
 .song-table {
     width: 100%;
-    text-align: center;
     border-collapse: collapse;
 }
 
-.song-table, .song-table th, .song-table td {
-    border: 1px solid black;
+.song-table th {
+    background-color: black;
+    color: white;
+    padding: 10px;
+}
+
+.song-table td {
+    padding: 10px;
+    border-bottom: 1px solid lightgray;
+}
+
+.saved-buttons form {
+    display: inline;
+}
+
+.saved-buttons button {
+    width: auto;
+    padding: 6px 12px;
+    background-color: lightgray;
+    color: black;
+    font-size: 13px;
+    margin: 3px;
 }

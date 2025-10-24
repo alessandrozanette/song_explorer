@@ -9,6 +9,13 @@ app = flask.Flask("app")
 # Load the dataset
 df = pd.read_csv("data.csv")
 
+# Read and return the HTML content of a page
+def get_html(page_name):
+    html_file = open("templates/" + page_name + ".html")
+    content = html_file.read()
+    html_file.close()
+    return content
+
 # Generate genre options for the 'genre' dropdown menu
 def get_genre_options():
     genres = sorted(df["track_genre"].unique().tolist())
@@ -16,6 +23,17 @@ def get_genre_options():
     for genre in genres:
         genre_options += '<option value="' + genre + '">' + genre + '</option>'
     return genre_options
+
+# Function to render the page with the $$ replacements
+def render_page(results="", saved_buttons=None, error_message=""):
+    if saved_buttons is None:
+        saved_buttons = explorer.get_saved_searches()   
+    html_page = get_html("index")
+    html_page = html_page.replace("$$GENRE_OPTIONS$$", get_genre_options())
+    html_page = html_page.replace("$$RESULTS$$", results)
+    html_page = html_page.replace("$$SAVED_BUTTONS$$", saved_buttons)
+    html_page = html_page.replace("$$ERROR_MESSAGE$$", error_message)
+    return html_page
 
 # App core functionality
 class SongExplorer:
@@ -48,7 +66,7 @@ class SongExplorer:
         closest_indices = np.argsort(distances)[:10]   
         result = df.iloc[closest_indices][['track_name', 'artists', 'track_genre']].copy()
         closest_distances = distances[closest_indices]
-        result['match'] = ((2.0 - closest_distances) / 2.0 * 100).round(2)
+        result['match'] = ((2.0 - closest_distances) / 2.0 * 100).round(2).astype(str) + '%'
         result.columns = ['Song', 'Artist', 'Genre', 'Match %']
         html_table = result.style.set_table_attributes('class="song-table"').hide(axis='index').to_html()
         return self.display_user_input() + "<br>" +  html_table
@@ -80,29 +98,23 @@ class SongExplorer:
                 parts = line.strip().split(",")
                 if len(parts) == 6:
                     name = parts[5]
-                    html += '<form action="/load" method="get"><input type="hidden" name="name" value="' + name + '"><button type="submit">' + name + '</button></form> '
+                    html += '<form action="/load#results" method="get"><input type="hidden" name="name" value="' + name + '"><button type="submit">' + name + '</button></form> '
             return html
         except:
             return "<p>No saved searches yet.</p>"
     
 explorer = SongExplorer(df)
 
-def get_html(page_name):
-    html_file = open("templates/" + page_name + ".html")
-    content = html_file.read()
-    html_file.close()
-    return content
-
 @app.route("/")
 def home():
-    html_page = get_html("index")
-    saved_buttons = explorer.get_saved_searches()
-    return html_page.replace("$$GENRE_OPTIONS$$", get_genre_options()).replace("$$RESULTS$$", "").replace("$$SAVED_BUTTONS$$", saved_buttons)
+    return render_page()
+
+@app.route("/about")
+def about():
+    return get_html("about")
 
 @app.route("/search")
 def search():
-    html_page = get_html("index")
-    # Only update explorer if we have search parameters in the URL
     if "danceability_value" in flask.request.args:
         explorer.set_user_input(
             float(flask.request.args.get("danceability_value", 0.5)),
@@ -112,25 +124,21 @@ def search():
             flask.request.args.get("genre_value", "")
         )
     results = explorer.find_songs()
-    saved_buttons = explorer.get_saved_searches()
-    return html_page.replace("$$GENRE_OPTIONS$$", get_genre_options()).replace("$$RESULTS$$", results).replace("$$SAVED_BUTTONS$$", saved_buttons)
+    return render_page(results=results)
 
 # Save the current search settings with a user-defined name
-# It checkd if name is valid (not empty and not duplicate)
+# It checks if name is valid before saving (not duplicated and not empty)
 @app.route("/save")
 def save():
     name = flask.request.args.get("name_value", "").strip()   
     if name:
         success = explorer.save_search(name)
         if not success:
-            html_page = get_html("index")
             results = explorer.find_songs()
-            saved_buttons = explorer.get_saved_searches()
-            html_page = html_page.replace('</form>', '<br><small>Name already taken. Choose a different name.</small></form>')
-            return html_page.replace("$$GENRE_OPTIONS$$", get_genre_options()).replace("$$RESULTS$$", results).replace("$$SAVED_BUTTONS$$", saved_buttons)
+            return render_page(results=results, error_message='<small>Name already taken. Choose a different name.</small>')
     return search()
 
-# Load a saved search by the name provided by the user
+# Load a saved search by the name provided by the user and display results
 # by looping through the csv file and finding the matching name and setting values
 @app.route("/load")
 def load():
@@ -148,10 +156,8 @@ def load():
                 settings[4]
             )
             break    
-    html_page = get_html("index")
     results = explorer.find_songs()
-    saved_buttons = explorer.get_saved_searches()
-    return html_page.replace("$$GENRE_OPTIONS$$", get_genre_options()).replace("$$RESULTS$$", results).replace("$$SAVED_BUTTONS$$", saved_buttons)
+    return render_page(results=results)
 
 '''
 Missing

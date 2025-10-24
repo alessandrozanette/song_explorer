@@ -27,15 +27,14 @@ def get_genre_options():
         genre_options += '<option value="' + genre + '">' + genre + '</option>'
     return genre_options
 
-# Function to render the page with the $$ replacements
-def render_page(results="", saved_buttons=None, error_message=""):
+def render_page(results="", saved_buttons=None, message=""):
     if saved_buttons is None:
         saved_buttons = explorer.get_saved_searches()   
     html_page = get_html("index")
     html_page = html_page.replace("$$GENRE_OPTIONS$$", get_genre_options())
     html_page = html_page.replace("$$RESULTS$$", results)
     html_page = html_page.replace("$$SAVED_BUTTONS$$", saved_buttons)
-    html_page = html_page.replace("$$ERROR_MESSAGE$$", error_message)
+    html_page = html_page.replace("$$MESSAGE$$", message)
     return html_page
 
 
@@ -59,9 +58,14 @@ class SongExplorer:
         self.genre = genre
     
     # Display user input criteria as HTML
+    # Converts 0.0-1.0 scale to 0-100
     def display_user_input(self):
-        return "<div class='user-input'><h3>Your Search Criteria:</h3><p>Danceability: " + str(self.danceability) + " | Energy: " + str(self.energy) + " | Instrumentalness: " + str(self.instrumentalness) + " | Mood: " + str(self.valence) + " | Genre: " + (self.genre if self.genre else 'All genres') + "</p></div>"
-    
+        display_dance = int(self.danceability * 100)
+        display_energy = int(self.energy * 100)
+        display_inst = int(self.instrumentalness * 100)
+        display_valence = int(self.valence * 100)
+        return "<div class='user-input'><h3>Your Search Criteria:</h3><p>Danceability: " + str(display_dance) + " | Energy: " + str(display_energy) + " | Instrumentalness: " + str(display_inst) + " | Mood: " + str(display_valence) + " | Genre: " + (self.genre if self.genre else 'All genres') + "</p></div>"
+        
     # Find songs matching user input using Euclidean distance and return results as an HTML table
     def find_songs(self):        
         if self.genre:
@@ -75,7 +79,7 @@ class SongExplorer:
         result = df.iloc[closest_indices][['track_name', 'artists', 'track_genre']].copy()
         closest_distances = distances[closest_indices]
         result['match'] = ((2.0 - closest_distances) / 2.0 * 100).round(2).astype(str) + '%'
-        result.columns = ['Song', 'Artist', 'Genre', 'Match %']
+        result.columns = ['Song', 'Artist', 'Genre', 'Match']
         html_table = result.style.set_table_attributes('class="song-table"').hide(axis='index').to_html()
         return self.display_user_input() + "<br>" +  html_table
     
@@ -126,14 +130,15 @@ def about():
     return get_html("about")
 
 # Search for songs based on user input and display results
+# Converts slider values from 0-100 to 0.0-1.0 scale
 @app.route("/search")
 def search():
     if "danceability_value" in flask.request.args:
         explorer.set_user_input(
-            float(flask.request.args.get("danceability_value", 0.5)),
-            float(flask.request.args.get("energy_value", 0.5)),
-            float(flask.request.args.get("instrumentalness_value", 0.5)),
-            float(flask.request.args.get("valence_value", 0.5)),
+            float(flask.request.args.get("danceability_value", 50)) / 100,
+            float(flask.request.args.get("energy_value", 50)) / 100,
+            float(flask.request.args.get("instrumentalness_value", 50)) / 100,
+            float(flask.request.args.get("valence_value", 50)) / 100,
             flask.request.args.get("genre_value", "")
         )
     results = explorer.find_songs()
@@ -141,19 +146,22 @@ def search():
 
 # Save the current search settings with a user-defined name
 # It checks if name is valid before saving (not empty and not duplicate)
-# If duplicate, it shows an error message
+# If duplicate, it shows an error message, otherwise confirms successful save
 @app.route("/save")
 def save():
     name = flask.request.args.get("name_value", "").strip()   
     if name:
         if len(name) > 30:
             results = explorer.find_songs()
-            return render_page(results=results, error_message='<small>Name too long. Please use 30 characters or less.</small>')
+            return render_page(results=results, message='<small style="color: red;">Name too long. Please use 30 characters or less.</small>')
         success = explorer.save_search(name)
         if not success:
             results = explorer.find_songs()
-            return render_page(results=results, error_message='<small>Name already in use. Please choose a different name.</small>')
-    return search()
+            return render_page(results=results, message='<small style="color: red;">Name already in use. Please choose a different name.</small>')
+        else:
+            results = explorer.find_songs()
+            return render_page(results=results, message='<small style="color: green;">Search saved successfully!</small>')
+    return render_page()
 
 # Load a saved search by the name provided by the user and display results
 # by looping through the csv file and finding the matching name and setting values

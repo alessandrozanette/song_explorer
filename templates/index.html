@@ -17,47 +17,47 @@
         <h3>Search for Songs</h3>
         <form action="/search#results" method="get" id="search_form">
             <div>
-                <label>How danceable? <strong id="show_danceability">0.5</strong></label>
+                <label>How danceable?   <strong id="show_danceability">0.5</strong></label>
                 <br>
                 <div class="slider-container">
                     <span>Not much</span>
-                    <input type="range" name="danceability_value" id="danceability" min="0" max="1" step="0.01" value="0.5">
+                    <input type="range" name="danceability_value" id="danceability" min="0" max="100" step="1" value="50">
                     <span>Very danceable</span>
                 </div>
             </div>
 
             <div>
-                <label>How much energy? <strong id="show_energy">0.5</strong></label>
+                <label>How much energy?   <strong id="show_energy">0.5</strong></label>
                 <br>
                 <div class="slider-container">
                     <span>Calm</span>
-                    <input type="range" name="energy_value" id="energy" min="0" max="1" step="0.01" value="0.5">
+                    <input type="range" name="energy_value" id="energy" min="0" max="100" step="1" value="50">
                     <span>Energetic</span>
                 </div>
             </div>
 
             <div>
-                <label>More vocals or instrumental? <strong id="show_instrumentalness">0.5</strong></label>
+                <label>Vocals or instrumental?   <strong id="show_instrumentalness">0.5</strong></label>
                 <br>
                 <div class="slider-container">
                     <span>Vocals</span>
-                    <input type="range" name="instrumentalness_value" id="instrumentalness" min="0" max="1" step="0.01" value="0.5">
+                    <input type="range" name="instrumentalness_value" id="instrumentalness" min="0" max="100" step="1" value="50">
                     <span>Instrumental</span>
                 </div>
             </div>
 
             <div>
-                <label>What mood? <strong id="show_valence">0.5</strong></label>
+                <label>What mood?   <strong id="show_valence">0.5</strong></label>
                 <br>
                 <div class="slider-container">
                     <span>Sad</span>
-                    <input type="range" name="valence_value" id="valence" min="0" max="1" step="0.01" value="0.5">
+                    <input type="range" name="valence_value" id="valence" min="0" max="100" step="1" value="50">
                     <span>Happy</span>
                 </div>
             </div>
 
             <div>
-                <label>Do you want to filter the search by genre?</label>
+                <label>Filter by genre?</label>
                 <br>
                 <select name="genre_value" id="genre">
                     <option value="">All genres</option>
@@ -81,7 +81,7 @@
             <form action="/save#results" method="get" id="save_form">
                 <label>Give this search a name:</label>
                 <input type="text" name="name_value" placeholder="e.g. 'Party songs'">
-                <div>$$ERROR_MESSAGE$$</div>
+                <div>$$MESSAGE$$</div>
                 <button type="submit">Save Search</button>
             </form>
         </div>

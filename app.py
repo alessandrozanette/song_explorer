@@ -27,6 +27,7 @@ def get_genre_options():
         genre_options += '<option value="' + genre + '">' + genre + '</option>'
     return genre_options
 
+# Render the main page with dynamic content
 def render_page(results="", saved_buttons=None, message=""):
     if saved_buttons is None:
         saved_buttons = explorer.get_saved_searches()   

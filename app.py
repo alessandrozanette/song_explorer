@@ -155,6 +155,9 @@ def save():
         if len(name) > 30:
             results = explorer.find_songs()
             return render_page(results=results, message='<small style="color: red;">Name too long. Please use 30 characters or less.</small>')
+        if "," in name:
+            results = explorer.find_songs()
+            return render_page(results=results, message='<small style="color: red;">Name invalid. Please do not include commas.</small>')
         success = explorer.save_search(name)
         if not success:
             results = explorer.find_songs()
